@@ -6,14 +6,16 @@ interface Props {
   children: ReactNode
   durationMs?: number
   className?: string
+  /** A plain tap, released before the hold completes. */
+  onShortPress?: () => void
 }
 
 /**
- * A button that only fires after being held. Used for the two destructive
- * parent actions so a stray toddler tap can't trigger them.
+ * A button that only fires after being held. Used for the destructive
+ * parent actions and for leaving Ready, so a stray toddler tap can't trigger them.
  */
-export function HoldButton({ onConfirm, children, durationMs = 900, className = '' }: Props) {
-  const { holding, props } = useLongPress(onConfirm, { durationMs })
+export function HoldButton({ onConfirm, children, durationMs = 900, className = '', onShortPress }: Props) {
+  const { holding, props } = useLongPress(onConfirm, { durationMs, onShortPress })
   return (
     <button
       type="button"

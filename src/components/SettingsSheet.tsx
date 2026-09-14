@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { Volume2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { playChime, unlockAudio } from '../audio/chime'
 import { VISUALIZERS, type Settings } from '../types'
 import { VISUALIZER_LABELS } from './visualizers/describe'
 
@@ -10,6 +12,14 @@ interface Props {
 
 export function SettingsSheet({ settings, onChange, onClose }: Props) {
   const sheet = useRef<HTMLDivElement>(null)
+  const [chimeUnavailable, setChimeUnavailable] = useState(false)
+
+  // The same sound the timer plays, on demand. Deliberately ignores the
+  // Completion sound toggle: the adult asked to hear it.
+  const previewChime = () => {
+    unlockAudio()
+    setChimeUnavailable(!playChime())
+  }
 
   useEffect(() => {
     sheet.current?.querySelector<HTMLElement>('button, input')?.focus()
@@ -60,6 +70,13 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
           checked={settings.completionSound}
           onChange={(v) => onChange({ completionSound: v })}
         />
+        <div className="settings-action">
+          <button type="button" className="chip chip-icon" onClick={previewChime}>
+            <Volume2 aria-hidden="true" size={20} strokeWidth={1.75} />
+            Preview chime
+          </button>
+          {chimeUnavailable && <span className="hint">Sound isn't available here</span>}
+        </div>
         <Toggle
           label="Keep screen awake while timing"
           checked={settings.keepAwake}

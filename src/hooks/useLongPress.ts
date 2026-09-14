@@ -6,6 +6,8 @@ interface Options {
   /** Cancel if the pointer wanders further than this (px). */
   moveTolerance?: number
   disabled?: boolean
+  /** Fires when the pointer lifts before the hold completes — a plain tap. */
+  onShortPress?: () => void
 }
 
 /**
@@ -14,13 +16,15 @@ interface Options {
  * Returns props to spread onto the target plus `holding` for feedback.
  */
 export function useLongPress(onLongPress: () => void, options: Options = {}) {
-  const { durationMs = 800, moveTolerance = 12, disabled = false } = options
+  const { durationMs = 800, moveTolerance = 12, disabled = false, onShortPress } = options
   const [holding, setHolding] = useState(false)
   const timer = useRef<number | null>(null)
   const origin = useRef<{ x: number; y: number } | null>(null)
   const callback = useRef(onLongPress)
+  const shortPress = useRef(onShortPress)
   useEffect(() => {
     callback.current = onLongPress
+    shortPress.current = onShortPress
   })
 
   const clear = useCallback(() => {
@@ -59,6 +63,12 @@ export function useLongPress(onLongPress: () => void, options: Options = {}) {
     [clear, moveTolerance],
   )
 
+  const onPointerUp = useCallback(() => {
+    const released = timer.current !== null
+    clear()
+    if (released) shortPress.current?.()
+  }, [clear])
+
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
       if (disabled || event.repeat) return
@@ -79,7 +89,7 @@ export function useLongPress(onLongPress: () => void, options: Options = {}) {
     props: {
       onPointerDown,
       onPointerMove,
-      onPointerUp: clear,
+      onPointerUp,
       onPointerCancel: clear,
       onPointerLeave: clear,
       onKeyDown,

@@ -86,7 +86,9 @@ export default function App() {
       )
       break
     case 'complete':
-      screen = <CompleteScreen config={state.config} onNewTimer={timer.end} />
+      screen = (
+        <CompleteScreen config={state.config} onAgain={timer.restart} onNewTimer={timer.end} />
+      )
       break
   }
 

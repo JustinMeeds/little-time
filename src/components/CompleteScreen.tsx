@@ -5,11 +5,16 @@ import { Visualizer } from './visualizers/Visualizer'
 
 interface Props {
   config: TimerConfig
+  onAgain: () => void
   onNewTimer: () => void
 }
 
-/** All done. Calm, empty, and a quiet way for the adult to set up the next one. */
-export function CompleteScreen({ config, onNewTimer }: Props) {
+/**
+ * All done. Calm, and now the next activity is the point. "Again" re-arms
+ * the same timer (back to Ready, full, waiting for the child's tap);
+ * "New timer" returns the adult to Setup.
+ */
+export function CompleteScreen({ config, onAgain, onNewTimer }: Props) {
   const activity = getActivity(config.activity)
   return (
     <main className="screen stage complete">
@@ -22,10 +27,15 @@ export function CompleteScreen({ config, onNewTimer }: Props) {
         <p className="stage-status" role="status">
           All done
         </p>
-        {activity && <ThenLabel activity={activity} prefix="Next" />}
-        <button type="button" className="button-quiet complete-action" onClick={onNewTimer}>
-          New timer
-        </button>
+        {activity && <ThenLabel activity={activity} prefix="Next" size="headline" />}
+        <div className="complete-actions">
+          <button type="button" className="button-primary complete-again" onClick={onAgain}>
+            Again
+          </button>
+          <button type="button" className="button-quiet" onClick={onNewTimer}>
+            New timer
+          </button>
+        </div>
       </div>
     </main>
   )

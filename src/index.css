@@ -374,7 +374,7 @@ p {
 
 .visual-tap,
 .visual-static {
-  width: min(100%, 100dvh - 240px, 560px);
+  width: min(100%, 100dvh - 260px, 560px);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -416,22 +416,86 @@ p {
   color: var(--ink);
 }
 
+/* Next activity. The icon is sized for a toddler across the room; the words are for the adult. */
 .then-label {
+  --then-icon: 44px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 1.05rem;
+  gap: 10px;
   color: var(--ink-soft);
 }
 
 .then-prefix {
+  font-size: 1rem;
   font-weight: 500;
 }
 
-.stage-back {
+.then-cue .then-prefix::after {
+  content: ' ·';
+}
+
+.then-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.then-icon {
+  flex: none;
+  width: var(--then-icon);
+  height: var(--then-icon);
+  color: var(--ink);
+}
+
+.then-name {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Complete: the next activity becomes the point. */
+.then-headline {
+  --then-icon: 84px;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.then-headline .then-prefix {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.then-headline .then-cue {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.then-headline .then-name {
+  font-size: 1.5rem;
+}
+
+/* Ready-state Back: hold to leave, so a child's tap can't undo the parent's setup. */
+.stage-back-area {
   position: absolute;
   top: calc(var(--safe-top) + 10px);
   left: calc(var(--safe-left) + 12px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hold-button.stage-back {
+  min-height: var(--tap);
+  padding: 0 16px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.stage-back-hint {
+  white-space: nowrap;
 }
 
 .countdown {
@@ -481,8 +545,25 @@ p {
   background: var(--sage);
 }
 
-.complete-action {
-  margin-top: 8px;
+.complete .visual-static {
+  width: min(100%, max(200px, 100dvh - 440px), 560px);
+}
+
+.complete {
+  padding-bottom: calc(var(--safe-bottom) + 28px);
+}
+
+.complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-top: 14px;
+}
+
+.complete-again {
+  min-width: 160px;
 }
 
 /* Landscape: put the visual beside the words and let it fill the height. */
@@ -512,14 +593,31 @@ p {
   }
 
   .stage-instruction,
-  .then-label {
+  .then-prefix {
     font-size: 1.15rem;
   }
 
-  .stage-back {
+  .then-label {
+    --then-icon: 56px;
+  }
+
+  .then-name {
+    font-size: 1.3rem;
+  }
+
+  .then-headline {
+    --then-icon: 84px;
+  }
+
+  .complete .visual-static {
+    width: auto;
+  }
+
+  .stage-back-area {
     top: calc(var(--safe-top) + 8px);
     left: auto;
     right: calc(var(--safe-right) + 12px);
+    flex-direction: row-reverse;
   }
 
   .grip-area {
@@ -625,6 +723,14 @@ p {
 
 .hold-button.is-holding .hold-button-label {
   color: var(--surface);
+}
+
+.settings-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: -6px;
 }
 
 .settings-group {

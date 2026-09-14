@@ -45,7 +45,9 @@ src/
 
 The timer stores `startedAt`, `endsAt` and `durationMs`. Remaining time is always `max(0, endsAt − now)`; pausing freezes `remainingMs` and resuming derives a fresh `endsAt`, so no drift accumulates. When the page becomes visible again the state is reconciled against the clock — if the timer expired while the app was suspended it lands directly on **All done** and plays the chime once (a persisted flag prevents replays on reload).
 
-Adult-only gestures are press-and-hold: hold the **Little Time** wordmark for a second to open Parent Settings; hold the small bar under a running timer to reveal Pause / Restart / End. Restart and End additionally require holding the button. Ordinary taps on the running timer do nothing.
+Adult-only gestures are press-and-hold: hold the **Little Time** wordmark for a second to open Parent Settings; hold **Back** on the Ready screen to return to Setup; hold the small bar under a running timer to reveal Pause / Restart / End. Restart and End additionally require holding the button. Ordinary taps on the running timer do nothing.
+
+When a timer ends, **Again** re-arms the same duration, visualizer and next activity and waits on Ready for the child's tap; **New timer** returns to Setup. Parent Settings includes **Preview chime** so the completion sound can be heard without running a timer.
 
 ## Production build
 

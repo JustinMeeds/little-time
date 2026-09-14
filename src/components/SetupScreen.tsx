@@ -129,7 +129,7 @@ export function SetupScreen({ config, onChange, onReady, onOpenSettings, showSet
               aria-pressed={config.activity === id}
               onClick={() => onChange({ ...config, activity: id })}
             >
-              <Icon aria-hidden="true" size={20} strokeWidth={1.75} />
+              <Icon aria-hidden="true" size={24} strokeWidth={1.75} />
               {label}
             </button>
           ))}

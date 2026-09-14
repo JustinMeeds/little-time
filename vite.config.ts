@@ -28,7 +28,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // Icons, favicon and the manifest are precached via includeAssets /
+        // includeManifestIcons; globbing them here again duplicated entries.
+        globPatterns: ['**/*.{js,css,html}'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },
