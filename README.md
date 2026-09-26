@@ -72,7 +72,34 @@ Or from the terminal:
 npx vercel --prod
 ```
 
-`vercel.json` only adds `Cache-Control: no-cache` for `sw.js` so updated service workers are picked up promptly.
+`vercel.json` only adds `Cache-Control: no-cache` for `sw.js`, so updated service workers are picked up promptly, and serves `manifest.webmanifest` as `application/manifest+json`.
+
+## Homelab deployment
+
+A standalone Docker image (Node 22 build → `nginx:1.27-alpine` serving `dist/`) lives in `infra/docker/`, with `docker-compose.yml` at the repo root. From the repo root:
+
+```bash
+docker compose up -d --build
+```
+
+Check it:
+
+```bash
+docker compose ps
+```
+
+```bash
+curl http://127.0.0.1:8081/health
+```
+
+`/health` returns `ok` straight from nginx, independent of the app and service worker.
+
+- The host port is deliberately **loopback-only** (`127.0.0.1:8081` → container `8080`); nothing is exposed on the LAN.
+- Private remote HTTPS is expected to come from **Tailscale Serve** on the host, proxying to `http://127.0.0.1:8081`. That configuration is not part of this repository.
+- The container runs nginx as a non-root user with a read-only root filesystem, a `/tmp` tmpfs, all capabilities dropped and `no-new-privileges`.
+- nginx reproduces the `vercel.json` headers (`sw.js` no-cache, `manifest.webmanifest` as `application/manifest+json`) and falls back to `index.html` for unknown paths.
+
+Vercel remains supported and unchanged; the Docker files are not used by it.
 
 ## Install on an iPhone Home Screen
 
