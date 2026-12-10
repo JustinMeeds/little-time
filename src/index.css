@@ -384,6 +384,13 @@ p {
 
 .visual-tap {
   transition: transform 140ms ease;
+  /* A child's press is a tap however it moves: no panning, zoom, text
+     selection or iOS long-press callout may take the gesture away. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .visual-tap.is-pressed {

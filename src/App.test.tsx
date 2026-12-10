@@ -340,6 +340,61 @@ describe('Little Time flows', () => {
       expect(then.querySelector('svg.then-icon')).toHaveAttribute('aria-hidden', 'true')
     })
 
+    describe('one tap of any length starts the timer', () => {
+      const startButton = () => screen.getByRole('button', { name: /start the/i })
+      const press = (el: Element) =>
+        fireEvent.pointerDown(el, { isPrimary: true, button: 0, pointerId: 1, clientX: 100, clientY: 100 })
+      const lift = (el: Element, x = 100, y = 100) =>
+        fireEvent.pointerUp(el, { isPrimary: true, button: 0, pointerId: 1, clientX: x, clientY: y })
+
+      beforeEach(() => {
+        render(<App />)
+        fireEvent.click(screen.getByRole('button', { name: 'Ready' }))
+      })
+
+      it('starts on a quick tap even when the browser sends no click', () => {
+        const button = startButton()
+        press(button)
+        lift(button)
+        expect(screen.getByText('5:00')).toBeInTheDocument()
+        expect(persistedTimer().phase).toBe('running')
+        expect(unlockAudio).toHaveBeenCalledTimes(1)
+      })
+
+      it('starts on a long press, when lifted', () => {
+        const button = startButton()
+        press(button)
+        advance(3_000)
+        // Still waiting while the finger is down.
+        expect(persistedTimer().phase).toBe('ready')
+        lift(button)
+        expect(persistedTimer().phase).toBe('running')
+      })
+
+      it('starts when the finger slides around before lifting', () => {
+        const button = startButton()
+        press(button)
+        fireEvent.pointerMove(button, { isPrimary: true, pointerId: 1, clientX: 180, clientY: 60 })
+        lift(button, 180, 60)
+        expect(persistedTimer().phase).toBe('running')
+      })
+
+      it('starts once when the lift is followed by a click', () => {
+        const button = startButton()
+        press(button)
+        lift(button)
+        fireEvent.click(button)
+        expect(unlockAudio).toHaveBeenCalledTimes(1)
+        expect(persistedTimer().phase).toBe('running')
+      })
+
+      it('ignores a second finger', () => {
+        const button = startButton()
+        fireEvent.pointerUp(button, { isPrimary: false, pointerId: 2 })
+        expect(persistedTimer().phase).toBe('ready')
+      })
+    })
+
     it('only leaves for Setup when Back is held, never on a tap', () => {
       render(<App />)
       fireEvent.click(screen.getByRole('button', { name: 'Ready' }))
