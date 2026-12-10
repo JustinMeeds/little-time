@@ -74,9 +74,12 @@ export function remainingMs(state: TimerState, now: number): number {
     case 'ready':
       return state.config.durationMs
     case 'running':
-      return Math.max(0, state.endsAt - now)
+      // Clamp to the duration: if the device clock moves backwards (manual
+      // change, NTP correction) `endsAt - now` can exceed it, which would show
+      // a longer countdown and, if paused, bake the inflated time in.
+      return Math.min(state.config.durationMs, Math.max(0, state.endsAt - now))
     case 'paused':
-      return Math.max(0, state.remainingMs)
+      return Math.min(state.config.durationMs, Math.max(0, state.remainingMs))
     case 'complete':
       return 0
   }

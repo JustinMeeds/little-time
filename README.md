@@ -57,6 +57,17 @@ npm run build
 
 Outputs a static site to `dist/` with a web app manifest, precaching service worker (`vite-plugin-pwa` / Workbox) and icons. No environment variables, no external services.
 
+## Where it's deployed
+
+Two deploys run side by side, both built from `main`. Checked 2026-12-10.
+
+| Target | What's live | How it updates | Evidence |
+| --- | --- | --- | --- |
+| **Vercel** | <https://little-time.vercel.app> (the repo's homepage). Last production deploy: `f5b90ff` on 2026-09-26, which is the current `main`. | Vercel's GitHub integration: every push to `main` is a production deploy; other branches get preview deploys. | GitHub deployments API shows Production deployments for every `main` commit. |
+| **Homelab** (Docker, `infra/docker/` + `docker-compose.yml`) | Runs on host `homelab` as its own Compose project on `127.0.0.1:8081`, reached privately over Tailscale Serve. Our Home links to it as an app tile. Which commit the container was built from is **unknown** from here. | Manual: `docker compose up -d --build` on the host. `homelab/ops/deploy.sh` lists `little-time` as a placeholder it refuses until its path and health check are confirmed, so there is no scripted deploy yet. | `homelab` repo `docs/platform.md` ("Little Time": independent Compose project, loopback 8081, private Tailscale route); `our-home` registry entry `little-time`. |
+
+Treat a merge to `main` as a production release on Vercel. The homelab copy only changes when someone rebuilds it on the host.
+
 ## Deploy to Vercel
 
 The project is a plain Vite app and Vercel detects it automatically.

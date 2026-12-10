@@ -102,6 +102,41 @@ describe('timer engine', () => {
     expect(engine.complete(engine.SETUP)).toBe(engine.SETUP)
   })
 
+  describe('wall-clock recovery', () => {
+    it('picks up mid-timer after a reload from the persisted endsAt alone', () => {
+      const running = engine.start(engine.ready(config), T0)
+      // A reload rebuilds state from storage: same object shape, new clock reading.
+      const restored = engine.reconcile(JSON.parse(JSON.stringify(running)), T0 + 3 * 60000)
+      expect(restored.phase).toBe('running')
+      expect(engine.remainingMs(restored, T0 + 3 * 60000)).toBe(2 * 60000)
+      expect(engine.isElapsed(restored, T0 + config.durationMs)).toBe(true)
+    })
+
+    it('lands on Complete, chime unplayed, when hidden far longer than the duration', () => {
+      const running = engine.start(engine.ready(config), T0)
+      const back = engine.reconcile(running, T0 + 3 * 60 * 60000)
+      expect(back).toEqual({ phase: 'complete', config, chimePlayed: false })
+      // A second visibility event must not re-arm the chime.
+      const chimed = engine.markChimePlayed(back)
+      expect(engine.reconcile(chimed, T0 + 4 * 60 * 60000)).toBe(chimed)
+    })
+
+    it('never reports more than the full duration when the clock moves backwards', () => {
+      const running = engine.start(engine.ready(config), T0)
+      const earlier = T0 - 60 * 60000 // e.g. a manual clock change or NTP correction
+      expect(engine.remainingMs(running, earlier)).toBe(config.durationMs)
+      expect(engine.progress(running, earlier)).toBe(1)
+      expect(engine.isElapsed(running, earlier)).toBe(false)
+      expect(engine.reconcile(running, earlier)).toBe(running)
+    })
+
+    it('pauses at most a full timer when the clock moved backwards', () => {
+      const running = engine.start(engine.ready(config), T0)
+      const paused = engine.pause(running, T0 - 10 * 60000)
+      expect(paused.phase === 'paused' && paused.remainingMs).toBe(config.durationMs)
+    })
+  })
+
   it('formats remaining time rounding up to the next whole second', () => {
     expect(engine.formatRemaining(222_000)).toBe('3:42')
     expect(engine.formatRemaining(221_001)).toBe('3:42')
