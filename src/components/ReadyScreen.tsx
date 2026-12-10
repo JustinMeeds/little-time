@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { getActivity } from '../activities'
 import { formatDuration } from '../timer/engine'
 import type { TimerConfig } from '../types'
@@ -20,6 +20,36 @@ export function ReadyScreen({ config, onStart, onBack }: Props) {
   const [backHint, setBackHint] = useState(false)
   const hintTimer = useRef<number | null>(null)
   const activity = getActivity(config.activity)
+
+  // One tap of any length starts the timer. A browser `click` is unreliable
+  // for small children: a slow press turns into an iOS long-press, and a
+  // wandering finger turns into a drag, and neither fires `click`. So the
+  // finger lifting anywhere after pressing the shape starts it (pointer
+  // capture keeps the lift on this button even if the finger slid off).
+  // `click` stays for keyboard and assistive tech. Starting on the lift, not
+  // the press, keeps it a user gesture that iOS accepts for unlocking audio.
+  const started = useRef(false)
+  const begin = useCallback(() => {
+    if (started.current) return
+    started.current = true
+    onStart()
+  }, [onStart])
+  const onPointerDown = useCallback((event: PointerEvent<HTMLButtonElement>) => {
+    if (!event.isPrimary) return
+    setPressed(true)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      // Capture is best-effort; the lift still usually lands on the button.
+    }
+  }, [])
+  const onPointerUp = useCallback(
+    (event: PointerEvent<HTMLButtonElement>) => {
+      setPressed(false)
+      if (event.isPrimary) begin()
+    },
+    [begin],
+  )
 
   // A plain tap on Back does nothing; briefly tell the adult how it works.
   const showBackHint = useCallback(() => {
@@ -47,11 +77,11 @@ export function ReadyScreen({ config, onStart, onBack }: Props) {
           type="button"
           className={`visual-tap${pressed ? ' is-pressed' : ''}`}
           aria-label={`Start the ${formatDuration(config.durationMs)} timer`}
-          onPointerDown={() => setPressed(true)}
-          onPointerUp={() => setPressed(false)}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
           onPointerCancel={() => setPressed(false)}
-          onPointerLeave={() => setPressed(false)}
-          onClick={onStart}
+          onContextMenu={(event) => event.preventDefault()}
+          onClick={begin}
         >
           <Visualizer id={config.visualizer} progress={1} />
         </button>
