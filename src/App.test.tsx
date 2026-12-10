@@ -193,6 +193,48 @@ describe('Little Time flows', () => {
     })
   })
 
+  it('chimes exactly once when the tab was hidden past the end, and not again on reload', () => {
+    const { unmount } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ready' }))
+    fireEvent.click(screen.getByRole('button', { name: /start the/i }))
+    // Hidden for an hour on a five-minute timer: no frames, then visible again.
+    jumpClock(60 * 60_000)
+    expect(screen.getByText('All done')).toBeInTheDocument()
+    expect(playChime).toHaveBeenCalledTimes(1)
+    // More focus/visibility events while on Complete do not replay it.
+    jumpClock(1000)
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    expect(playChime).toHaveBeenCalledTimes(1)
+    unmount()
+    render(<App />)
+    expect(screen.getByText('All done')).toBeInTheDocument()
+    expect(playChime).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps going after a reload mid-timer and still completes on time', () => {
+    const { unmount } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ready' }))
+    fireEvent.click(screen.getByRole('button', { name: /start the/i }))
+    advance(2 * 60_000)
+    unmount()
+    render(<App />)
+    expect(screen.getByText('3:00')).toBeInTheDocument()
+    advance(3 * 60_000)
+    expect(screen.getByText('All done')).toBeInTheDocument()
+    expect(playChime).toHaveBeenCalledTimes(1)
+  })
+
+  it('never shows more than the full time when the clock moves backwards', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ready' }))
+    fireEvent.click(screen.getByRole('button', { name: /start the/i }))
+    jumpClock(-60 * 60_000)
+    expect(screen.getByText('5:00')).toBeInTheDocument()
+    expect(screen.queryByText('All done')).not.toBeInTheDocument()
+  })
+
   it('opens parent settings from a long press on the wordmark and persists them', () => {
     render(<App />)
     const wordmark = screen.getByRole('button', { name: /hold to open parent settings/i })
