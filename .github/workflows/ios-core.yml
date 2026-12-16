@@ -1,0 +1,21 @@
+name: iOS core tests
+
+on:
+  pull_request:
+    paths: ["ios/LittleTimeCore/**", ".github/workflows/ios-core.yml"]
+  push:
+    branches: [main]
+    paths: ["ios/LittleTimeCore/**", ".github/workflows/ios-core.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  swift-test:
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift test
+        working-directory: ios/LittleTimeCore
+        run: swift test
