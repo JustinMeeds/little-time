@@ -9,6 +9,10 @@ A parent sets up a timer ("five more minutes to play"), hands the phone over, an
 - **Local only.** No accounts, no server, no analytics. Settings and the active timer live in `localStorage`.
 - **Installable PWA.** Works offline once loaded.
 
+## Native iOS app
+
+A SwiftUI version lives in [`ios/`](ios/README.md), mainly so the chime can play when the phone is locked. Scope and status: [docs/ios-scope.md](docs/ios-scope.md). The PWA below is unchanged.
+
 ## Development
 
 ```bash
