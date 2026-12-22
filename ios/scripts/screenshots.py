@@ -6,6 +6,8 @@ Each shot launches the app with its saved state passed as launch arguments
 build: `-littletime.debugAccess` isn't compiled into Release.
 
 Usage: python3 ios/scripts/screenshots.py <LittleTime.app> <out folder> [simulator name]
+
+Without a name it uses the largest iPhone Pro Max installed with this Xcode.
 """
 import json
 import subprocess
@@ -18,7 +20,17 @@ REFERENCE_DATE = 978307200  # Swift encodes Date as seconds since 2001-01-01
 
 
 def simctl(*args: str) -> str:
-    return subprocess.run(["xcrun", "simctl", *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["xcrun", "simctl", *args], check=True, stdout=subprocess.PIPE, text=True).stdout
+
+
+def simulator(name: str | None) -> str:
+    """The id of an installed simulator: the one asked for, or the newest Pro Max."""
+    runtimes = json.loads(simctl("list", "devices", "available", "--json"))["devices"]
+    phones = {d["name"]: d["udid"] for group in runtimes.values() for d in group if d["name"].startswith("iPhone")}
+    print("installed:", ", ".join(sorted(phones)))
+    name = name or max(n for n in phones if n.endswith("Pro Max"))
+    print("using:", name)
+    return phones[name]
 
 
 def config(minutes: int, shape: str, activity: str | None = None) -> dict:
@@ -51,7 +63,7 @@ def shots() -> list[tuple[str, str, str, dict]]:
 
 def main() -> None:
     app, out = sys.argv[1], Path(sys.argv[2])
-    device = sys.argv[3] if len(sys.argv) > 3 else "iPhone 17 Pro Max"
+    device = simulator(sys.argv[3] if len(sys.argv) > 3 else None)
     out.mkdir(parents=True, exist_ok=True)
     simctl("bootstatus", device, "-b")
     simctl("status_bar", device, "override", "--time", "9:41", "--batteryState", "charged",
@@ -63,9 +75,11 @@ def main() -> None:
         for key, value in saved.items():
             # `<hex>` is how a launch argument spells Data.
             args += [f"-littletime.{key}", f"<{json.dumps(value()).encode().hex()}>"]
-        simctl("launch", "--terminate-running-process", device, BUNDLE, *args)
+        launched = simctl("launch", "--terminate-running-process", device, BUNDLE, *args)
         time.sleep(4)
         simctl("io", device, "screenshot", str(out / f"{name}.png"))
+        # A crash at launch would otherwise pass as a picture of the Home Screen.
+        subprocess.run(["kill", "-0", launched.split(":")[1].strip()], check=True)
         print(name)
     simctl("ui", device, "content_size", "large")
 
