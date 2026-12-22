@@ -81,7 +81,11 @@ def main() -> None:
     simctl("status_bar", device, "override", "--time", "9:41", "--batteryState", "charged",
            "--batteryLevel", "100", "--cellularMode", "active", "--cellularBars", "4", "--wifiBars", "3")
     simctl("install", device, app)
-    for name, access, text_size, saved in shots():
+    once = shots()
+    # TEMPORARY: repeat two launches to catch the one that sticks.
+    done, setup = next(x for x in once if x[0] == "06-all-done"), next(x for x in once if x[0] == "05-setup")
+    repeats = [(f"{x[0]}-repeat{n}", *x[1:]) for n in range(12) for x in (done, setup)]
+    for name, access, text_size, saved in once + repeats:
         simctl("ui", device, "content_size", text_size)
         args = ["-littletime.debugAccess", access]
         if "settings" in name:
@@ -91,7 +95,9 @@ def main() -> None:
         for key, value in saved.items():
             # `<hex>` is how a launch argument spells Data.
             args += [f"-littletime.{key}", f"<{json.dumps(value()).encode().hex()}>"]
+        started = time.monotonic()
         launched = simctl("launch", "--terminate-running-process", device, BUNDLE, *args)
+        pid = launched.split(":")[1].strip()
         shot = out / f"{name}.png"
         for _ in range(20):  # a cold simulator can take half a minute
             time.sleep(4)
@@ -99,10 +105,12 @@ def main() -> None:
             if not still_launching(shot):
                 break
         else:
+            # Say where the app is stuck: its own code, or waiting on the simulator.
+            subprocess.run(["sample", pid, "2", "-mayDie"])
             sys.exit(f"{name}: the app never got past its launch screen")
         # A crash at launch would otherwise pass as a picture of the Home Screen.
-        subprocess.run(["kill", "-0", launched.split(":")[1].strip()], check=True)
-        print(name)
+        subprocess.run(["kill", "-0", pid], check=True)
+        print(f"{name} ({time.monotonic() - started:.0f} s)", flush=True)
     simctl("ui", device, "content_size", "large")
 
 
