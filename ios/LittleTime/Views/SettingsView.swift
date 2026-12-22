@@ -24,7 +24,7 @@ struct SettingsView: View {
                 Toggle("Keep screen on while running", isOn: $model.settings.keepAwake)
                 fullAccess
                 Section("Keep your child in Little Time") {
-                    Text("To keep your child in Little Time, turn on Guided Access in Settings › Accessibility, then triple-click the side button.")
+                    Text("Turn on Guided Access in Settings › Accessibility, then triple-click the side button.")
                         .font(.footnote)
                         .foregroundStyle(Theme.inkSoft)
                 }
@@ -34,6 +34,7 @@ struct SettingsView: View {
                         .foregroundStyle(Theme.inkSoft)
                 }
             }
+            .tint(Theme.sageDeep)
             .task { await model.purchases.loadProduct() }
             .navigationTitle("Parent settings")
             .navigationBarTitleDisplayMode(.inline)

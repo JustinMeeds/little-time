@@ -86,6 +86,8 @@ def main() -> None:
         args = ["-littletime.debugAccess", access]
         if "settings" in name:
             args += ["-littletime.debugSettings", "YES"]
+        if "timer" not in saved:
+            args += ["-littletime.timer", "<00>"]  # unreadable, so Setup, not the last shot's timer
         for key, value in saved.items():
             # `<hex>` is how a launch argument spells Data.
             args += [f"-littletime.{key}", f"<{json.dumps(value()).encode().hex()}>"]
