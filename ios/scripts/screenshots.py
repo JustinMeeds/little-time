@@ -19,6 +19,8 @@ from pathlib import Path
 BUNDLE = "com.justinmeeds.littletime"
 REFERENCE_DATE = 978307200  # Swift encodes Date as seconds since 2001-01-01
 
+LAUNCH_LIMIT = 300  # seconds. A fresh CI simulator can stall for minutes after booting.
+
 
 def simctl(*args: str) -> str:
     return subprocess.run(["xcrun", "simctl", *args], check=True, stdout=subprocess.PIPE, text=True).stdout
@@ -61,11 +63,11 @@ def shots() -> list[tuple[str, str, str, dict]]:
     bath, bed = config(5, "clock", "bath"), config(10, "moon", "bed")
     return [
         ("01-running-clock", "full", "large", {"timer": lambda: running(bath, 0.62)}),
+        ("06-all-done", "full", "large", {"timer": lambda: {"complete": {"_0": bath, "chimePlayed": True}}}),
         ("02-ready-moon", "full", "large", {"timer": lambda: {"ready": {"_0": bed}}}),
         ("03-running-moon", "full", "large", {"timer": lambda: running(bed, 0.4)}),
         ("04-running-drain", "full", "large", {"timer": lambda: running(config(10, "drain", "cleanup"), 0.55)}),
         ("05-setup", "full", "large", {"draft": lambda: bath}),
-        ("06-all-done", "full", "large", {"timer": lambda: {"complete": {"_0": bath, "chimePlayed": True}}}),
         ("check-setup-free", "free", "large", {"draft": lambda: bed}),
         ("check-settings-free", "free", "large", {}),
         ("check-setup-large-text", "full", "accessibility-large", {"draft": lambda: bath}),
@@ -81,11 +83,7 @@ def main() -> None:
     simctl("status_bar", device, "override", "--time", "9:41", "--batteryState", "charged",
            "--batteryLevel", "100", "--cellularMode", "active", "--cellularBars", "4", "--wifiBars", "3")
     simctl("install", device, app)
-    once = shots()
-    # TEMPORARY: repeat two launches to catch the one that sticks.
-    done, setup = next(x for x in once if x[0] == "06-all-done"), next(x for x in once if x[0] == "05-setup")
-    repeats = [(f"{x[0]}-repeat{n}", *x[1:]) for n in range(3) for x in (done, setup)]
-    for name, access, text_size, saved in once + repeats:
+    for name, access, text_size, saved in shots():
         simctl("ui", device, "content_size", text_size)
         args = ["-littletime.debugAccess", access]
         if "settings" in name:
@@ -99,19 +97,22 @@ def main() -> None:
         launched = simctl("launch", "--terminate-running-process", device, BUNDLE, *args)
         pid = launched.split(":")[1].strip()
         shot = out / f"{name}.png"
-        for attempt in range(20):  # a cold simulator can take half a minute
+        sampled = False
+        while True:
             time.sleep(4)
             simctl("io", device, "screenshot", str(shot))
+            waited = time.monotonic() - started
             if not still_launching(shot):
                 break
-            if attempt == 7:
+            if waited > 40 and not sampled:
                 # Say where the app is stuck: its own code, or waiting on the simulator.
                 subprocess.run(["sample", pid, "2", "-mayDie"])
-        else:
-            sys.exit(f"{name}: the app never got past its launch screen")
+                sampled = True
+            if waited > LAUNCH_LIMIT:
+                sys.exit(f"{name}: the app never got past its launch screen")
         # A crash at launch would otherwise pass as a picture of the Home Screen.
         subprocess.run(["kill", "-0", pid], check=True)
-        print(f"{name} ({time.monotonic() - started:.0f} s)", flush=True)
+        print(f"{name} ({waited:.0f} s)", flush=True)
     simctl("ui", device, "content_size", "large")
 
 
