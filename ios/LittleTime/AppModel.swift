@@ -19,6 +19,7 @@ final class AppModel {
     @ObservationIgnored private let notifications = CompletionNotifier()
     @ObservationIgnored private let chime = Chime()
     @ObservationIgnored private var isBackgrounded = false
+    @ObservationIgnored private var isPreparing = false
 
     init(persistence: Persistence = Persistence()) {
         self.persistence = persistence
@@ -44,9 +45,18 @@ final class AppModel {
 
     // MARK: Parent actions
 
+    /// Waits for the parent to answer the notification prompt (first time only)
+    /// before showing the shape, so the prompt never lands on the child's screen
+    /// and can't swallow the tap that starts the timer.
     func makeReady() {
-        notifications.requestPermissionIfNeeded()
-        apply(TimerEngine.ready(setup))
+        guard !isPreparing else { return }
+        isPreparing = true
+        let config = setup
+        Task {
+            await notifications.requestPermissionIfNeeded()
+            isPreparing = false
+            apply(TimerEngine.ready(config))
+        }
     }
 
     func backToSetup() { apply(.setup) }
