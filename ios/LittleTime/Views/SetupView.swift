@@ -133,7 +133,6 @@ struct SetupView: View {
     ) -> some View {
         Button(action: action) {
             VStack(spacing: 6, content: content)
-                .opacity(locked ? 0.45 : 1)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selected ? Theme.selected : Theme.surface, in: .rect(cornerRadius: 14))

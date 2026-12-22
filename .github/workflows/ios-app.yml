@@ -36,15 +36,6 @@ jobs:
           python3 ios/scripts/screenshots.py \
             "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/LittleTime.app" \
             "$RUNNER_TEMP/screenshots"
-      # TEMPORARY: small copies in the log, so they can be reviewed from the cloud thread.
-      - name: Preview in log
-        run: |
-          cd "$RUNNER_TEMP/screenshots"
-          for f in *.png; do
-            sips -g pixelWidth -g pixelHeight "$f" | tail -2 | xargs echo "SIZE $f"
-            sips -Z 1000 -s format jpeg -s formatOptions 60 "$f" --out /tmp/p.jpg >/dev/null
-            echo "BEGIN $f"; base64 -b 2000 -i /tmp/p.jpg; echo "END $f"
-          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
