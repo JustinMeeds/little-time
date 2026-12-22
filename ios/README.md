@@ -8,6 +8,8 @@ first-build checklist: [docs/ios-scope.md](../docs/ios-scope.md).
 - `LittleTimeCore/`: the timer rules, a port of `src/timer/engine.ts`. Test with
   `cd LittleTimeCore && swift test` (macOS or Linux; on Linux,
   `docker run --rm -v "$PWD/..":/ios -w /ios/LittleTimeCore swift:6.1-noble swift test`).
+- `LittleTime.storekit`: test purchases when run from Xcode. Not part of the app.
+- `scripts/screenshots.py`: every screen from the simulator, for checking and for the store.
 - `scripts/make-assets.py`: regenerates the icon and `chime.wav` (needs Pillow).
 
 Build:
