@@ -104,4 +104,14 @@ public enum TimerEngine {
         let minutes = Int((seconds / 60).rounded())
         return minutes == 1 ? "1 minute" : "\(minutes) minutes"
     }
+
+    /// Coarse wording for VoiceOver, never a per-second countdown.
+    /// Same words as the PWA's `describeProgress`.
+    public static func describeProgress(_ progress: Double) -> String {
+        if progress >= 1 { return "All of the time is left" }
+        if progress > 0.7 { return "Lots of time left" }
+        if progress > 0.35 { return "Some time left" }
+        if progress > 0 { return "A little time left" }
+        return "No time left"
+    }
 }

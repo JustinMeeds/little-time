@@ -12,13 +12,12 @@ struct ReadyView: View {
     var body: some View {
         VStack(spacing: 24) {
             HStack {
-                HoldButton(action: model.backToSetup) {
+                HoldButton("Back to setup", action: model.backToSetup) {
                     Label("Back", systemImage: "chevron.left")
                         .font(.subheadline)
                         .foregroundStyle(Theme.inkSoft)
                         .padding(8)
                 }
-                .accessibilityHint("Hold to go back to setup")
                 Spacer()
             }
 
@@ -36,7 +35,10 @@ struct ReadyView: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { model.start() }
 
-            Text("Tap to start").font(.headline).foregroundStyle(Theme.inkSoft)
+            Text("Tap to start")
+                .font(.headline)
+                .foregroundStyle(Theme.inkSoft)
+                .accessibilityHidden(true)
 
             Spacer()
 
@@ -53,10 +55,31 @@ struct ThenLabel: View {
         if let activity {
             HStack(spacing: 10) {
                 Text("Then").foregroundStyle(Theme.inkSoft)
-                Image(systemName: activity.symbol)
+                ActivityIcon(activity: activity, size: 40)
                 Text(activity.label)
             }
             .font(.system(.title3, design: .rounded, weight: .medium))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Then: \(activity.label)")
         }
+    }
+}
+
+/// The activity's picture, growing with the reader's text size.
+struct ActivityIcon: View {
+    let activity: ActivityID
+    @ScaledMetric private var size: CGFloat
+
+    init(activity: ActivityID, size: CGFloat) {
+        self.activity = activity
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .title3)
+    }
+
+    var body: some View {
+        Image(activity.imageName)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }

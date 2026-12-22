@@ -8,6 +8,7 @@ enum Theme {
     static let inkSoft = Color(hex: 0x5F655A)
     static let sage = Color(hex: 0x66765F)
     static let sageDeep = Color(hex: 0x55644F)
+    static let selected = Color(hex: 0xE3E8DC)
     static let line = Color(hex: 0xD8D2C3)
     static let empty = Color(hex: 0xE9E3D4)
     static let moonLit = Color(hex: 0xE3C784)

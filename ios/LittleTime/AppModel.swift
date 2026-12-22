@@ -13,10 +13,12 @@ final class AppModel {
     var settings: Settings { didSet { persistence.saveSettings(settings) } }
     var draft: TimerConfig { didSet { persistence.saveDraft(draft) } }
 
+    let purchases = PurchaseManager()
+
     @ObservationIgnored private let persistence: Persistence
     @ObservationIgnored private let notifications = CompletionNotifier()
     @ObservationIgnored private let chime = Chime()
-    @ObservationIgnored private var isActive = true
+    @ObservationIgnored private var isBackgrounded = false
 
     init(persistence: Persistence = Persistence()) {
         self.persistence = persistence
@@ -32,11 +34,19 @@ final class AppModel {
         notifications.install()
     }
 
+    // MARK: Full Access
+
+    var access: Access { purchases.access }
+
+    /// What Setup shows and Ready starts: the draft, within what's unlocked.
+    /// The draft itself is kept as the parent left it.
+    var setup: TimerConfig { draft.limited(to: access) }
+
     // MARK: Parent actions
 
     func makeReady() {
         notifications.requestPermissionIfNeeded()
-        apply(TimerEngine.ready(draft))
+        apply(TimerEngine.ready(setup))
     }
 
     func backToSetup() { apply(.setup) }
@@ -57,27 +67,33 @@ final class AppModel {
 
     /// Called when the scheduled end time arrives, or on returning to the foreground.
     func reconcile(now: Date = .now) {
+        // iOS keeps the app running for a few seconds after the phone locks. A
+        // timer ending in that gap belongs to the notification: completing it
+        // here would cancel the notification and nobody would hear a chime.
+        guard !isBackgrounded else { return }
         let next = TimerEngine.reconcile(state, now: now)
         guard next != state else { return }
         apply(next)
         if case .complete(_, false) = next {
             // In the foreground we play the chime ourselves; the notification is
-            // silenced by CompletionNotifier's willPresent. Backgrounded, the
-            // notification already played it.
-            if isActive && settings.completionSound { chime.play() }
+            // silenced by CompletionNotifier's willPresent.
+            if settings.completionSound { chime.play() }
             apply(TimerEngine.markChimePlayed(next))
         }
     }
 
-    func sceneChanged(active: Bool) {
-        isActive = active
-        if active {
-            if case .running = state, TimerEngine.isElapsed(state, now: .now) {
-                // Expired in the background: the notification was the chime.
-                apply(TimerEngine.markChimePlayed(TimerEngine.complete(state)))
-            } else {
-                reconcile()
-            }
+    func enteredBackground() { isBackgrounded = true }
+
+    /// Only a real trip to the background hands the chime to the notification.
+    /// Control Center or a call banner leaves the app in the foreground, merely
+    /// inactive, and it still chimes for itself.
+    func becameActive() {
+        let wasBackgrounded = isBackgrounded
+        isBackgrounded = false
+        if wasBackgrounded, TimerEngine.isElapsed(state, now: .now) {
+            apply(TimerEngine.markChimePlayed(TimerEngine.complete(state)))
+        } else {
+            reconcile()
         }
     }
 

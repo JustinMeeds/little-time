@@ -103,6 +103,18 @@ final class TimerEngineTests: XCTestCase {
     }
 }
 
+final class DescribeProgressTests: XCTestCase {
+    /// Same boundaries as the PWA's `describe.ts`.
+    func testCoarseWording() {
+        XCTAssertEqual(TimerEngine.describeProgress(1), "All of the time is left")
+        XCTAssertEqual(TimerEngine.describeProgress(0.71), "Lots of time left")
+        XCTAssertEqual(TimerEngine.describeProgress(0.7), "Some time left")
+        XCTAssertEqual(TimerEngine.describeProgress(0.35), "A little time left")
+        XCTAssertEqual(TimerEngine.describeProgress(0.001), "A little time left")
+        XCTAssertEqual(TimerEngine.describeProgress(0), "No time left")
+    }
+}
+
 final class PersistenceTests: XCTestCase {
     var defaults: UserDefaults!
     var store: Persistence!

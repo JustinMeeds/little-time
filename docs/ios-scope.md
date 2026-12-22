@@ -1,7 +1,9 @@
 # Little Time for iOS: scope
 
-Status: scoping + skeleton, 2026-12-16. Nothing here has been built in Xcode yet.
-Next step: **build on the Mac** (see "Next step" at the end).
+Status: feature-complete for 1.0, 2026-12-21. GitHub's Mac runner builds it and
+screenshots every screen (`.github/workflows/ios-app.yml`). Nobody has run it by hand yet.
+Next step: **run it on the Mac and a real phone** (see "Next step" at the end).
+Store text: [`marketing/`](../marketing/app-store-listing.md).
 
 ## Why a native app
 
@@ -17,9 +19,9 @@ Everything else about the product is already decided by the PWA and carries over
 unchanged: parents configure, children observe; timestamps, not ticks; local only,
 no accounts, no analytics.
 
-## v1 scope (what the skeleton already sketches)
+## v1 scope
 
-| Area | PWA today | iOS v1 | In skeleton? |
+| Area | PWA today | iOS v1 | Done? |
 | --- | --- | --- | --- |
 | Timer rules | `src/timer/engine.ts` | `LittleTimeCore/TimerEngine.swift`, a line-for-line port | Yes, 13 ported tests pass |
 | Persistence | `localStorage`, defensive parse | `UserDefaults` + `Codable`, malformed → Setup | Yes, 4 tests pass |
@@ -30,9 +32,11 @@ no accounts, no analytics.
 | Chime | Web Audio C5 + G5 | Same tones rendered to `chime.wav` (`ios/scripts/make-assets.py`) | Yes |
 | **Chime when locked/backgrounded** | Not possible | Local notification at `endsAt`, sound = the same `chime.wav` | Yes |
 | Keep screen on | Wake Lock API | `isIdleTimerDisabled` while running | Yes |
-| Activities ("Then: Bath") | Lucide icons | SF Symbols stand-ins | Yes, icons need a design pass |
+| Activities ("Then: Bath") | Lucide icons | Eight pictures drawn for the app, SVG in the asset catalog | Yes |
 | Lock the child in | Can't | Point parents at Guided Access (text only, like Little Look) | Yes, in Settings |
 | Icon | `scripts/icon.svg` | Same drawing at 1024 px, opaque | Yes |
+| Full Access | n/a | StoreKit 2 one-time unlock in Parent Settings; rules in `LittleTimeCore/Access.swift` | Yes |
+| VoiceOver, large text | ARIA labels | Labels on every control, coarse time wording, layouts that reflow | Yes |
 | Privacy manifest | n/a | `PrivacyInfo.xcprivacy`, UserDefaults reason CA92.1, no tracking | Yes |
 
 Platform: iPhone only, portrait, iOS 18+, same as Little Look. Bundle id
@@ -64,7 +68,7 @@ ios/
 The app target compiles `LittleTimeCore/Sources/LittleTimeCore` directly through a
 second synchronized group, so there's one copy of the rules and no package linking
 in the project file. `swift test` in `ios/LittleTimeCore` runs the rules anywhere,
-including Linux and CI; that's how the 17 tests were run from the cloud.
+including Linux and CI.
 
 `AppModel` is the boundary: it owns state, persists every transition, and does the
 side effects the pure engine leaves out (schedule/cancel the notification, chime once,
@@ -78,53 +82,49 @@ chime while the app is suspended:
 1. **Foreground at the end:** the view's sleep-until task calls `reconcile`; the app
    plays the chime and suppresses the notification banner (`willPresent` → `[]`).
 2. **Backgrounded or locked at the end:** the notification plays `chime.wav`. On return,
-   `sceneChanged` lands on All done and marks the chime played without replaying it.
+   `becameActive` lands on All done and marks the chime played without replaying it.
 3. **App killed, relaunched after the end:** `init` reconciles to All done and marks it
    played, for the same reason.
+
+iOS keeps an app running for a few seconds after the phone locks. A timer that ends in
+that gap belongs to path 2, so `reconcile` does nothing while backgrounded. Control
+Center and call banners only make the app inactive, so path 1 still applies.
 
 If notifications are denied, paths 2 and 3 are silent and the app still shows All done,
 the same as the PWA today.
 
-## Decisions for Justin (none block the Mac build)
+## Choices Justin can still change
 
-1. **Silent switch.** Skeleton uses the `.ambient` audio session, so the in-app chime
-   respects the silent switch, like the PWA. A parent might want it to sound anyway.
-   Recommendation: keep `.ambient` for v1 and revisit with AlarmKit.
-2. **Price.** Recommendation: copy Little Look: free download, one-time "Full Access"
-   unlock in Parent Settings only (e.g. free = Clock shape and presets; unlock = Drain,
-   Moon, activities, custom minutes). The alternative is a small paid-up-front price,
-   which is simpler but sells worse. No StoreKit code is in the skeleton yet.
-3. **Notification permission timing.** Skeleton asks the first time the parent taps
-   Ready, while the adult still holds the phone. The child never sees a system prompt.
-4. **Name.** "Little Time" on the App Store needs a name-availability check
-   (yours, in App Store Connect, with the other brand checks).
+Built on the recommended answers. Each is small to change before 1.0.
+
+1. **Silent switch.** The chime respects it (`.ambient` audio session), like the PWA.
+   Revisit with AlarmKit.
+2. **Price and split.** Free download, one-time Full Access at US$4.99, as in Little Look.
+   Free = Clock and the six presets. Full Access = Drain, Moon, activities, any length.
+   The split is `Access.swift`; the price is set in App Store Connect only.
+3. **Notification permission.** Asked the first time the parent taps Ready, while the
+   adult still holds the phone. The child never sees a system prompt.
+4. **Name.** "Little Time" needs a check in App Store Connect; "Little Timer" has been used.
+5. **Kids Category.** Not for 1.0. It would need a stronger gate before the purchase.
+
+Locked choices are visible on Setup with a lock, and one line points to Parent Settings.
+Setup never shows a price or a buy button.
 
 ## Risks
 
-- **Unbuilt.** No Xcode in the cloud. The Swift was syntax-checked and the core was
-  compiled and tested with Swift 6.1 on Linux, but SwiftUI views and the project file
-  have not been compiled. Expect a handful of fixes on the first Mac build.
-- **Hand-made project file.** `project.pbxproj` was derived from Little Look's working
-  one (same Xcode 26 layout, renamed, new ids, a second synchronized group). If Xcode
-  refuses it, recreate the project in Xcode (iOS App, SwiftUI, name LittleTime, in
-  `ios/`), then add `LittleTimeCore/Sources/LittleTimeCore` as a folder to the target.
+- **Purchase flow is unproven.** It compiles and follows Little Look's code, but no
+  purchase, refund or restore has been run. Test with `LittleTime.storekit` in Xcode.
 - **Toddler gestures on real glass.** The start-on-lift fix came from watching a real
   child. Repeat that test on the native build before anything else.
 
-## Next step: build on the Mac
+## Next step: run it on the Mac
 
-One Mac-lane task, after `git pull` on `main`:
+Open `ios/LittleTime.xcodeproj` and run the LittleTime scheme (it uses
+`ios/LittleTime.storekit`, so purchases are free test ones). Check:
 
-```sh
-cd ~/repos/little-time/ios
-open LittleTime.xcodeproj    # or the CLI build below
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
-xcodebuild -project LittleTime.xcodeproj -scheme LittleTime -sdk iphonesimulator \
-  -destination 'generic/platform=iOS Simulator' -configuration Debug build \
-  CODE_SIGNING_ALLOWED=NO
-(cd LittleTimeCore && swift test)
-```
-
-Done when: zero errors and zero warnings in Debug and Release (Little Look's bar),
-`swift test` passes, and on a simulator a 1-minute timer chimes once in the foreground
-and once (via the notification) after locking. Then: Akari test on a real phone.
+1. Parent Settings shows a price. Buy: the locks on Setup go away. Relaunch: still unlocked.
+2. Xcode → Debug → StoreKit → Manage Transactions, refund it: the locks come back.
+   Buy again, delete the app, reinstall, Restore purchase: unlocked.
+3. A 1-minute timer chimes once with the app open, once when locked, and once when
+   locked about 3 seconds before the end.
+4. On a real phone: the chime, the silent switch, and a small child starting it.

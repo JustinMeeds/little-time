@@ -3,9 +3,16 @@ import SwiftUI
 /// State → screen routing (the PWA's App.tsx switch).
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @State private var showSettings = false
+    @State private var showSettings: Bool
 
-    init() {}
+    init() {
+        #if DEBUG
+        // For ios/scripts/screenshots.py, which can't press and hold.
+        _showSettings = State(initialValue: UserDefaults.standard.bool(forKey: "littletime.debugSettings"))
+        #else
+        _showSettings = State(initialValue: false)
+        #endif
+    }
 
     var body: some View {
         ZStack {
@@ -27,9 +34,12 @@ struct RootView: View {
         // change to endsAt (pause, resume, restart), cancelled when it goes away.
         .task(id: model.endsAt) {
             guard let endsAt = model.endsAt else { return }
-            let wait = endsAt.timeIntervalSinceNow
-            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
-            guard !Task.isCancelled else { return }
+            // A loop, because a sleep can end a hair before the wall clock gets
+            // there (or the clock can be changed), and waking early once would
+            // leave the timer stuck at 0:00.
+            while case let wait = endsAt.timeIntervalSinceNow, wait > 0 {
+                do { try await Task.sleep(for: .seconds(wait)) } catch { return }
+            }
             model.reconcile()
         }
         .sheet(isPresented: $showSettings) { SettingsView() }

@@ -1,0 +1,44 @@
+name: iOS app build
+
+on:
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios-app.yml"]
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios-app.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      # Zero warnings is the bar, so a Swift warning fails the build.
+      - name: Build Debug and Release for the simulator
+        working-directory: ios
+        run: |
+          xcodebuild -version
+          for config in Debug Release; do
+            xcodebuild -project LittleTime.xcodeproj -scheme LittleTime \
+              -destination 'generic/platform=iOS Simulator' -configuration "$config" \
+              -derivedDataPath "$RUNNER_TEMP/build" -quiet build \
+              CODE_SIGNING_ALLOWED=NO ARCHS=arm64 SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+          done
+      - name: Screenshot every screen
+        run: |
+          python3 ios/scripts/screenshots.py \
+            "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/LittleTime.app" \
+            "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
