@@ -1,5 +1,6 @@
 import Accessibility
 import SwiftUI
+import UIKit
 
 /// Nothing left. No rewards, no urgency: just "all done" and what's next.
 struct CompleteView: View {
@@ -29,6 +30,12 @@ struct CompleteView: View {
             .controlSize(.large)
         }
         .padding(20)
-        .onAppear { AccessibilityNotification.Announcement("All done").post() }
+        .onAppear {
+            // Only for VoiceOver: posting without it can load the whole
+            // accessibility system just as the screen should appear.
+            if UIAccessibility.isVoiceOverRunning {
+                AccessibilityNotification.Announcement("All done").post()
+            }
+        }
     }
 }
