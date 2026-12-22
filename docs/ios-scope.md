@@ -102,8 +102,8 @@ Built on the recommended answers. Each is small to change before 1.0.
 2. **Price and split.** Free download, one-time Full Access at US$4.99, as in Little Look.
    Free = Clock and the six presets. Full Access = Drain, Moon, activities, any length.
    The split is `Access.swift`; the price is set in App Store Connect only.
-3. **Notification permission.** Asked the first time the parent taps Ready, while the
-   adult still holds the phone. The child never sees a system prompt.
+3. **Notification permission.** Asked the first time the parent taps Ready, and
+   the shape appears only once it's answered. The child never sees a system prompt.
 4. **Name.** "Little Time" needs a check in App Store Connect; "Little Timer" has been used.
 5. **Kids Category.** Not for 1.0. It would need a stronger gate before the purchase.
 

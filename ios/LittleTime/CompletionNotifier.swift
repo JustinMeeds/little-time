@@ -10,11 +10,12 @@ final class CompletionNotifier: NSObject, UNUserNotificationCenterDelegate {
     func install() { center.delegate = self }
 
     /// Asked when the parent taps Ready, while the adult still holds the phone.
-    func requestPermissionIfNeeded() {
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .notDetermined else { return }
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-        }
+    /// Returns once it has been answered, whatever the answer.
+    @MainActor
+    func requestPermissionIfNeeded() async {
+        let status = await center.notificationSettings().authorizationStatus
+        guard status == .notDetermined else { return }
+        _ = try? await center.requestAuthorization(options: [.alert, .sound])
     }
 
     func schedule(at date: Date, withSound: Bool) {
