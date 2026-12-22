@@ -32,6 +32,8 @@ struct SettingsView: View {
                     Text("Little Time collects nothing. There are no accounts, ads or analytics, and your settings stay on this iPhone. If you buy Full Access, Apple handles the purchase.")
                         .font(.footnote)
                         .foregroundStyle(Theme.inkSoft)
+                    Link("Privacy policy", destination: URL(string: "https://justinmeeds.com/projects/little-time/privacy")!)
+                    Link("Support", destination: URL(string: "https://justinmeeds.com/projects/little-time/support")!)
                 }
             }
             .tint(Theme.sageDeep)
