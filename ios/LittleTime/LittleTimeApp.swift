@@ -10,12 +10,18 @@ struct LittleTimeApp: App {
             RootView()
                 .environment(model)
                 .preferredColorScheme(.light)
+                .task { await model.purchases.start() }
         }
         .onChange(of: scenePhase) { _, phase in
             // The wall clock is the source of truth: coming back to the
             // foreground lands on the right state, and on All done if it
             // expired while away (the notification already chimed).
-            model.sceneChanged(active: phase == .active)
+            switch phase {
+            case .active: model.becameActive()
+            case .background: model.enteredBackground()
+            case .inactive: break
+            @unknown default: break
+            }
         }
     }
 }

@@ -30,19 +30,8 @@ public enum ActivityID: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// SF Symbol stand-ins for the PWA's Lucide icons.
-    public var symbol: String {
-        switch self {
-        case .bath: "bathtub"
-        case .eat: "fork.knife"
-        case .bed: "bed.double"
-        case .cleanup: "trash"
-        case .dressed: "shoe"
-        case .car: "car"
-        case .books: "book"
-        case .outside: "tree"
-        }
-    }
+    /// Image set in the app's asset catalog , drawn for this app.
+    public var imageName: String { "activity-\(rawValue)" }
 }
 
 /// What the parent configures for one timer.

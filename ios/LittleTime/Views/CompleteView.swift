@@ -1,3 +1,4 @@
+import Accessibility
 import SwiftUI
 
 /// Nothing left. No rewards, no urgency: just "all done" and what's next.
@@ -28,5 +29,6 @@ struct CompleteView: View {
             .controlSize(.large)
         }
         .padding(20)
+        .onAppear { AccessibilityNotification.Announcement("All done").post() }
     }
 }

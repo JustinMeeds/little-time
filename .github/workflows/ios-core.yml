@@ -2,10 +2,10 @@ name: iOS core tests
 
 on:
   pull_request:
-    paths: ["ios/LittleTimeCore/**", ".github/workflows/ios-core.yml"]
+    paths: ["ios/**", ".github/workflows/ios-core.yml"]
   push:
     branches: [main]
-    paths: ["ios/LittleTimeCore/**", ".github/workflows/ios-core.yml"]
+    paths: ["ios/**", ".github/workflows/ios-core.yml"]
 
 permissions:
   contents: read

@@ -27,6 +27,9 @@ struct TimerView: View {
                             .foregroundStyle(Theme.inkSoft)
                     }
                 }
+                .accessibilityElement()
+                .accessibilityLabel("Timer")
+                .accessibilityValue(TimerEngine.describeProgress(TimerEngine.progress(state, now: now)))
             }
             if case .paused = state {
                 Text("Paused").font(.headline).foregroundStyle(Theme.inkSoft)
@@ -40,28 +43,45 @@ struct TimerView: View {
 
     @ViewBuilder private var controls: some View {
         if showControls {
-            HStack(spacing: 12) {
-                if case .paused = model.state {
-                    Button("Resume") { model.resume() }
-                } else {
-                    Button("Pause") { model.pause() }
+            // One row, or two when large text doesn't fit.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { pauseOrResume; restart; end; hide }
+                VStack(spacing: 12) {
+                    HStack(spacing: 12) { pauseOrResume; hide }
+                    HStack(spacing: 12) { restart; end }
                 }
-                HoldButton(duration: 0.8, action: model.restart) { pill("Restart") }
-                HoldButton(duration: 0.8, action: model.end) { pill("End") }
-                Button("Hide") { showControls = false }
             }
             .buttonStyle(.bordered)
             .tint(Theme.sageDeep)
         } else {
-            HoldButton(action: { showControls = true }) {
+            HoldButton("Show parent controls", action: { showControls = true }) {
                 Capsule()
                     .fill(Theme.line)
                     .frame(width: 72, height: 6)
                     .padding(16)
             }
-            .accessibilityLabel("Parent controls")
-            .accessibilityHint("Hold to show pause, restart and end")
         }
+    }
+
+    @ViewBuilder private var pauseOrResume: some View {
+        if case .paused = model.state {
+            Button("Resume") { model.resume() }
+        } else {
+            Button("Pause") { model.pause() }
+        }
+    }
+
+    private var restart: some View {
+        HoldButton("Restart", duration: 0.8, action: model.restart) { pill("Restart") }
+    }
+
+    private var end: some View {
+        HoldButton("End", duration: 0.8, action: model.end) { pill("End") }
+    }
+
+    private var hide: some View {
+        Button("Hide") { showControls = false }
+            .accessibilityLabel("Hide parent controls")
     }
 
     private func pill(_ title: String) -> some View {
