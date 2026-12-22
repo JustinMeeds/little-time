@@ -29,7 +29,7 @@ jobs:
             xcodebuild -project LittleTime.xcodeproj -scheme LittleTime \
               -destination 'generic/platform=iOS Simulator' -configuration "$config" \
               -derivedDataPath "$RUNNER_TEMP/build" -quiet build \
-              CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+              CODE_SIGNING_ALLOWED=NO ARCHS=arm64 SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
           done
       - name: Screenshot every screen
         run: |

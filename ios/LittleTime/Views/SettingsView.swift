@@ -58,12 +58,12 @@ struct SettingsView: View {
                     HStack {
                         Text("Unlock Full Access")
                         Spacer()
-                        if let price = purchases.product?.displayPrice {
+                        if let price = purchases.price {
                             Text(price).foregroundStyle(Theme.inkSoft)
                         }
                     }
                 }
-                .disabled(purchases.product == nil || purchases.isWorking)
+                .disabled(purchases.price == nil || purchases.isWorking)
                 Button("Restore purchase") {
                     Task { await purchases.restore() }
                 }
@@ -78,7 +78,7 @@ struct SettingsView: View {
         } header: {
             Text("Full Access")
         } footer: {
-            if model.access == .free, purchases.product == nil {
+            if model.access == .free, purchases.price == nil {
                 Text("The App Store isn’t available right now. The free timer keeps working.")
             }
         }

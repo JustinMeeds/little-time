@@ -15,7 +15,7 @@ final class PurchaseManager {
     private static let cacheKey = "littletime.fullAccess"
 
     private var entitled: Bool
-    private(set) var product: Product?
+    private var product: Product?
     private(set) var isWorking = false
     /// One calm sentence for the parent, or nil.
     private(set) var message: String?
@@ -25,6 +25,9 @@ final class PurchaseManager {
     init() {
         entitled = UserDefaults.standard.bool(forKey: Self.cacheKey)
     }
+
+    /// In the parent's own currency, or nil while the store can't be reached.
+    var price: String? { product?.displayPrice }
 
     var access: Access {
         #if DEBUG
