@@ -35,9 +35,9 @@ def simulator(name: str | None) -> str:
 
 
 def still_launching(shot: Path) -> bool:
-    """The launch screen is pure white in the middle; no screen of the app is."""
+    """The launch screen is pure white in its top left corner; no screen of the app is."""
     with tempfile.NamedTemporaryFile(suffix=".bmp") as pixel:
-        subprocess.run(["sips", "-c", "1", "1", "-s", "format", "bmp", str(shot), "--out", pixel.name],
+        subprocess.run(["sips", "-c", "1", "1", "--cropOffset", "150", "20", "-s", "format", "bmp", str(shot), "--out", pixel.name],
                        check=True, stdout=subprocess.DEVNULL)
         data = Path(pixel.name).read_bytes()
     start = int.from_bytes(data[10:14], "little")  # where BMP pixels begin
