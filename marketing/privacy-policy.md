@@ -1,12 +1,12 @@
 # Little Time: privacy policy
 
-> Text for the page behind the Privacy Policy URL. Before publishing, set the
-> effective date and replace `[support email]`.
+> Text for the page behind the Privacy Policy URL. Published from the
+> `website` repo (`src/lib/app-pages.ts`); change both.
 
 ---
 
 **Little Time for iPhone**
-**Effective: [date the page goes live]**
+**Effective: December 22, 2026**
 
 ## The short version
 
@@ -16,7 +16,7 @@ no ads, no analytics, no third-party code and no servers.
 ## Who makes Little Time
 
 Little Time is made and published by Justin Meeds, an independent developer. In
-this policy, "I" and "me" mean Justin Meeds. You can reach me at [support email].
+this policy, "I" and "me" mean Justin Meeds. You can reach me at support@justinmeeds.com.
 
 ## What stays on your iPhone
 
