@@ -13,8 +13,7 @@ Paste-ready text for App Store Connect (ASC). Checked against the code on
 | Item | Whose | Why it matters |
 |---|---|---|
 | App name | Justin | "Little Timer" has been used by at least two other apps ([one](https://apps.apple.com/us/app/timer-for-kids-little-timer/id6683312122), [two](https://apps.apple.com/app/id1496908204)). ASC tells you at once whether "Little Time" is free when you create the app record. |
-| justinmeeds.com online | Justin | ASC requires both URLs, and App Review opens them. Support: `https://justinmeeds.com/projects/little-time/support`. Privacy: `https://justinmeeds.com/projects/little-time/privacy`. The pages are built; the steps to put the site up are in the `website` repo's `docs/SHIP.md`. |
-| Link to that privacy page inside the app | Agent, once the URL exists | Apple's guideline 5.1.1 asks for it in the app as well as in ASC. Parent Settings has a short privacy statement today, not a link. |
+| Support and privacy URLs | Done | ASC requires both, and App Review opens them. Support: `https://justinmeeds.com/projects/little-time/support`. Privacy: `https://justinmeeds.com/projects/little-time/privacy`. Live since 2026-12-22, and linked from Parent settings. |
 | Support email mailbox | Justin | `support@justinmeeds.com`, chosen 2026-12-22. Add it as an alias in Google Admin, or mail to it bounces. |
 | Paid Apps agreement, tax and banking | Justin | ASC → Business. Nothing can be sold without it. Shared with Little Look. |
 | EU trader status | Justin | Selling makes you a trader, and a trader's address, phone and email show on the EU store page. Use a business address, or leave the EU storefronts off at first. Same choice as Little Look. |
