@@ -20,7 +20,7 @@ struct CompleteView: View {
             ThenLabel(activity: config.activity)
             Spacer()
             HStack(spacing: 12) {
-                Button("Again") { model.restart() }
+                Button { model.restart() } label: { Text("Again").foregroundStyle(Theme.surface) }
                     .buttonStyle(.borderedProminent)
                 Button("New timer") { model.end() }
                     .buttonStyle(.bordered)

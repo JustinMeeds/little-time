@@ -12,6 +12,7 @@ Without a name it uses the largest iPhone Pro Max installed with this Xcode.
 import json
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -31,6 +32,16 @@ def simulator(name: str | None) -> str:
     name = name or max(n for n in phones if n.endswith("Pro Max"))
     print("using:", name)
     return phones[name]
+
+
+def still_launching(shot: Path) -> bool:
+    """The launch screen is pure white in the middle; no screen of the app is."""
+    with tempfile.NamedTemporaryFile(suffix=".bmp") as pixel:
+        subprocess.run(["sips", "-c", "1", "1", "-s", "format", "bmp", str(shot), "--out", pixel.name],
+                       check=True, stdout=subprocess.DEVNULL)
+        data = Path(pixel.name).read_bytes()
+    start = int.from_bytes(data[10:14], "little")  # where BMP pixels begin
+    return data[start:start + 3] == b"\xff\xff\xff"
 
 
 def config(minutes: int, shape: str, activity: str | None = None) -> dict:
@@ -56,6 +67,7 @@ def shots() -> list[tuple[str, str, str, dict]]:
         ("05-setup", "full", "large", {"draft": lambda: bath}),
         ("06-all-done", "full", "large", {"timer": lambda: {"complete": {"_0": bath, "chimePlayed": True}}}),
         ("check-setup-free", "free", "large", {"draft": lambda: bed}),
+        ("check-settings-free", "free", "large", {}),
         ("check-setup-large-text", "full", "accessibility-large", {"draft": lambda: bath}),
         ("check-ready-large-text", "full", "accessibility-large", {"timer": lambda: {"ready": {"_0": bed}}}),
     ]
@@ -72,12 +84,20 @@ def main() -> None:
     for name, access, text_size, saved in shots():
         simctl("ui", device, "content_size", text_size)
         args = ["-littletime.debugAccess", access]
+        if "settings" in name:
+            args += ["-littletime.debugSettings", "YES"]
         for key, value in saved.items():
             # `<hex>` is how a launch argument spells Data.
             args += [f"-littletime.{key}", f"<{json.dumps(value()).encode().hex()}>"]
         launched = simctl("launch", "--terminate-running-process", device, BUNDLE, *args)
-        time.sleep(4)
-        simctl("io", device, "screenshot", str(out / f"{name}.png"))
+        shot = out / f"{name}.png"
+        for _ in range(20):  # a cold simulator can take half a minute
+            time.sleep(4)
+            simctl("io", device, "screenshot", str(shot))
+            if not still_launching(shot):
+                break
+        else:
+            sys.exit(f"{name}: the app never got past its launch screen")
         # A crash at launch would otherwise pass as a picture of the Home Screen.
         subprocess.run(["kill", "-0", launched.split(":")[1].strip()], check=True)
         print(name)

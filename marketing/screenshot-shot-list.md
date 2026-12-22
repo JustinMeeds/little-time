@@ -5,8 +5,8 @@ A script takes these in the simulator. Nobody has to tap through the app:
 ```sh
 # From the repo root, after a Debug build with -derivedDataPath /tmp/lt
 APP=/tmp/lt/Build/Products/Debug-iphonesimulator/LittleTime.app
-python3 ios/scripts/screenshots.py "$APP" ~/Desktop/little-time/large "iPhone 17 Pro Max"
-python3 ios/scripts/screenshots.py "$APP" ~/Desktop/little-time/medium "iPhone 17 Pro"
+python3 ios/scripts/screenshots.py "$APP" ~/Desktop/little-time/large "iPhone 18 Pro Max"
+python3 ios/scripts/screenshots.py "$APP" ~/Desktop/little-time/medium "iPhone 18 Pro"
 ```
 
 GitHub also runs it on every iOS change: open the "iOS app build" run and
@@ -20,8 +20,8 @@ scaled-up picture. Portrait, 1 to 10 per size. The app is iPhone only.
 
 | Set | Simulator | Pixels |
 |---|---|---|
-| Large | iPhone 17 Pro Max | 1320 × 2868 |
-| Medium | iPhone 17 Pro | 1206 × 2622 |
+| Large | iPhone 18 Pro Max | 1320 × 2868 (checked) |
+| Medium | iPhone 18 Pro | 1206 × 2622 (check the first one) |
 
 ## Shots, in upload order
 
@@ -30,7 +30,7 @@ Captions are optional text added above the screen in a design tool.
 
 | File | Screen | Caption |
 |---|---|---|
-| `01-running-clock` | Clock at about 60%, "Then: Bath" | Time they can see |
+| `01-running-clock` | Clock a little over half full, "Then: Bath" | Time they can see |
 | `02-ready-moon` | Full moon, "Tap to start" | They start it themselves |
 | `03-running-moon` | Moon waning, "Then: Bed" | A calm way to say almost bedtime |
 | `04-running-drain` | Vessel half empty, "Then: Clean up" | They know what comes next |

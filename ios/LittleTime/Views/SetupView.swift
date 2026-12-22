@@ -46,6 +46,7 @@ struct SetupView: View {
                 } label: {
                     Text("Ready")
                         .font(.system(.title3, design: .rounded, weight: .semibold))
+                        .foregroundStyle(Theme.surface)
                         .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.borderedProminent)

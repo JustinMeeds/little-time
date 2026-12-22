@@ -29,14 +29,24 @@ struct Grid200 {
     }
 }
 
+/// A centred circle on the same grid, so a thumbnail keeps the proportions.
+struct Disc: Shape {
+    let radius: CGFloat
+    func path(in rect: CGRect) -> Path {
+        let g = Grid200(rect: rect)
+        let c = g.p(100, 100), r = radius * g.k
+        return Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+    }
+}
+
 // MARK: Clock
 
 struct ClockVisualizer: View {
     let progress: Double
     var body: some View {
         ZStack {
-            Circle().inset(by: 4).stroke(Theme.line, lineWidth: 3)
-            Circle().inset(by: 16).fill(Theme.empty)
+            Disc(radius: 96).stroke(Theme.line, lineWidth: 3)
+            Disc(radius: 84).fill(Theme.empty)
             ClockSector(progress: progress).fill(Theme.sage)
         }
     }
@@ -120,10 +130,10 @@ struct MoonVisualizer: View {
     let progress: Double
     var body: some View {
         ZStack {
-            Circle().inset(by: 11).fill(Theme.moonLit.opacity(0.18))
-            Circle().inset(by: 18).fill(Theme.moonDark)
+            Disc(radius: 89).fill(Theme.moonLit.opacity(0.18))
+            Disc(radius: 82).fill(Theme.moonDark)
             MoonLit(progress: progress).fill(Theme.moonLit)
-            Circle().inset(by: 18).stroke(Theme.moonDark.opacity(0.6), lineWidth: 2)
+            Disc(radius: 82).stroke(Theme.moonDark.opacity(0.6), lineWidth: 2)
         }
     }
 }
