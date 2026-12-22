@@ -1,14 +1,14 @@
 # Little Time: support page
 
-> Text for the page behind the Support URL. Replace `[support email]` before
-> publishing. App Review opens this page, so it must load and the address must
+> Text for the page behind the Support URL. Published from the
+> `website` repo (`src/lib/app-pages.ts`); change both. App Review opens this page, so it must load and the address must
 > receive mail.
 
 ---
 
 **Little Time for iPhone · iOS 18 or later**
 
-Email **[support email]**. It comes straight to me, the developer. If something
+Email **support@justinmeeds.com**. It comes straight to me, the developer. If something
 isn't working, include your iPhone model and iOS version.
 
 ## Quick answers
