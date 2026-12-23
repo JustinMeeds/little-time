@@ -29,7 +29,8 @@ Deleting the app deletes them from the phone.
 
 If you allow notifications, the app asks your iPhone to play a chime when a
 timer ends. This is scheduled on the phone itself. No message passes through a
-server.
+server. You can turn this off at any time in the iPhone's Settings → Apps →
+Little Time → Notifications.
 
 ## Purchases
 
