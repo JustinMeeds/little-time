@@ -1,7 +1,7 @@
 # Little Time: App Store Connect listing copy
 
 Paste-ready text for App Store Connect (ASC). Checked against the code on
-2026-12-21: `Access.swift`, `SettingsView`, `CompletionNotifier`,
+2026-12-22: `Access.swift`, `SettingsView`, `CompletionNotifier`,
 `PrivacyInfo.xcprivacy` and the project build settings.
 
 - [`privacy-policy.md`](privacy-policy.md): privacy policy text
@@ -24,7 +24,7 @@ Paste-ready text for App Store Connect (ASC). Checked against the code on
 | Field | Value |
 |---|---|
 | Name (30 max) | `Little Time` |
-| Subtitle (30 max) | `Visual timer for small kids` |
+| Subtitle (30 max) | `A calm visual countdown timer` |
 | Bundle ID | `com.justinmeeds.littletime` |
 | Primary category | Lifestyle |
 | Secondary category | Education |
@@ -36,7 +36,7 @@ Paste-ready text for App Store Connect (ASC). Checked against the code on
 ## Promotional text (170 max)
 
 ```
-Five more minutes, in a shape a small child can see. Set it, hand over the phone, and let them start it. One soft chime at the end. No ads, no accounts.
+Five more minutes, in a shape anyone can see. Set it, hand over the phone, and let them start it. One soft chime at the end. No ads, no accounts.
 ```
 
 ## Description (4,000 max)
@@ -44,7 +44,7 @@ Five more minutes, in a shape a small child can see. Set it, hand over the phone
 ```
 "Five more minutes" means nothing to a two-year-old. A shape getting smaller does.
 
-Little Time is a visual timer for very young children. You choose how long. Your child taps the big shape to begin. Then the shape slowly empties until nothing is left, and one soft chime plays.
+Little Time is a visual timer that a parent sets up. You choose how long. Your child taps the big shape to begin. Then the shape slowly empties until nothing is left, and one soft chime plays.
 
 TIME THEY CAN SEE
 • Clock: a full circle that disappears, slice by slice
@@ -73,10 +73,19 @@ The free app is a complete timer: the Clock shape, with 1, 2, 3, 5, 10 and 15 mi
 Little Time is for iPhone and needs iOS 18 or later.
 ```
 
+### Wording rule
+
+[Guidelines 2.3.8 and 5.1.4](https://developer.apple.com/app-store/review/guidelines/)
+(read 2026-12-22): an app outside the Kids Category "cannot include any terms in
+app name, subtitle, icon, screenshots or description that imply the main audience
+for the app is children." So this copy speaks to the parent, who picks and sets
+the timer. The old subtitle, "Visual timer for small kids", broke the rule. Don't
+put "for kids" or "for children" back in any of those fields or in a caption.
+
 ## Keywords (100 max)
 
 ```
-toddler,countdown,preschool,transition,routine,bedtime,minutes,clock,calm,autism,adhd,classroom
+toddler,preschool,transition,routine,bedtime,minutes,clock,autism,adhd,classroom,parent,chime,quiet
 ```
 
 The words in the name and subtitle are already indexed, so they aren't
@@ -87,7 +96,7 @@ description shouldn't start to.
 ## What's New (1.0)
 
 ```
-The first release: a calm timer that small children can see.
+The first release: a calm timer you can see getting smaller.
 ```
 
 ## In-app purchase
@@ -113,7 +122,11 @@ HOW TO USE IT: choose a length on the first screen, tap Ready, then tap the larg
 
 WHERE THE PURCHASE IS: press and hold the words "Little Time" at the top of the first screen for one second. Parent Settings opens, with Unlock Full Access and Restore purchase. There is no purchase button anywhere else.
 
-NOTIFICATIONS: permission is asked the first time Ready is tapped. It is used only for the chime when a timer ends while the phone is locked or another app is open.
+WHO IT IS FOR: a parent installs the app, chooses the timer and can buy Full Access. The child only taps the shape to start and watches it. The app is in the Lifestyle category, not the Kids Category.
+
+PRIVACY POLICY: Parent Settings, under Privacy.
+
+NOTIFICATIONS: permission is asked the first time Ready is tapped. It is used only for the chime when a timer ends while the phone is locked or another app is open. The timer works the same if permission is refused.
 ```
 
 ## App Privacy

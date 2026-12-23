@@ -26,16 +26,18 @@ scaled-up picture. Portrait, 1 to 10 per size. The app is iPhone only.
 ## Shots, in upload order
 
 The first three show in search results, so they carry the idea on their own.
-Captions are optional text added above the screen in a design tool.
+Captions are text added above the screen in a design tool. The main line is
+optional. The small line "Shown with Full Access" is not, on any shot marked ✱:
+guideline 2.3.2 wants screenshots to say when a feature needs a purchase.
 
 | File | Screen | Caption |
 |---|---|---|
-| `01-running-clock` | Clock a little over half full, "Then: Bath" | Time they can see |
-| `02-ready-moon` | Full moon, "Tap to start" | They start it themselves |
-| `03-running-moon` | Moon waning, "Then: Bed" | A calm way to say almost bedtime |
-| `04-running-drain` | Vessel half empty, "Then: Clean up" | They know what comes next |
-| `05-setup` | Length, shape and activity choices | Ready in a few taps |
-| `06-all-done` | Empty shape, "All done" | One soft chime, and done |
+| `01-running-clock` ✱ | Clock a little over half full, "Then: Bath" | Time they can see |
+| `02-ready-moon` ✱ | Full moon, "Tap to start" | They start it themselves |
+| `03-running-moon` ✱ | Moon waning, "Then: Bed" | A calm way to say almost bedtime |
+| `04-running-drain` ✱ | Vessel half empty, "Then: Clean up" | They know what comes next |
+| `05-setup` ✱ | Length, shape and activity choices | Ready in a few taps |
+| `06-all-done` ✱ | Empty shape, "All done" | One soft chime, and done |
 
 Files named `check-…` are for checking the free layout and large text. Don't
 upload them.
@@ -46,7 +48,10 @@ Parent Settings with the price showing.
 
 ## Before uploading
 
-- Shots 2 to 4 show Full Access features. The description says which parts are
-  paid, so leave that paragraph in.
+- Shots marked ✱ show Full Access features (the Moon and Drain shapes, and the
+  "Then" picture). Add the small line, and leave the description's paragraph
+  about the purchase in.
+- No caption mentions a price or "free" (2.3.7), or says the app is for
+  children (2.3.8).
 - The status bar reads 9:41 in every shot.
 - No lock icons in any uploaded shot.
